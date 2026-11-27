@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Gustave - École</title>
+<style>
+body{margin:0;font-family:Arial;background:#0f172a;color:white;display:flex;flex-direction:column;height:100vh}
+header{background:#1e293b;padding:15px;text-align:center;font-size:20px;font-weight:bold}
+header span{color:#22c55e}
+#choix{display:flex;flex-wrap:wrap;gap:8px;padding:10px;background:#020617;justify-content:center}
+#choix button{padding:8px 12px;border-radius:20px;border:1px solid #22c55e;background:transparent;color:white}
+#choix button.active{background:#22c55e;color:black;font-weight:bold}
+#chat{flex:1;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;padding:10px 14px;border-radius:15px;line-height:1.5}
+.user{background:#22c55e;color:black;align-self:flex-end}
+.ai{background:#1e293b;align-self:flex-start;white-space:pre-line}
+.btns{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.btns button{padding:6px 10px;border:none;border-radius:20px;font-size:12px;font-weight:bold;cursor:pointer}
+.wa{background:#25D366;color:white}
+.copier{background:white;color:black}
+#box{display:flex;padding:10px;background:#1e293b;gap:8px}
+input{flex:1;padding:12px;border:none;border-radius:20px;outline:none}
+button.envoyer{padding:12px 18px;border:none;border-radius:20px;background:#22c55e;font-weight:bold}
+</style>
+</head>
+<body>
+<header>AI <span>GUSTAVE</span> - ÉCOLE</header>
+<div id="choix">
+<button onclick="choisir(this,'Maths')" class="active">Maths</button>
+<button onclick="choisir(this,'Français')">Français</button>
+<button onclick="choisir(this,'Anglais')">Anglais</button>
+<button onclick="choisir(this,'Histoire')">Histoire</button>
+<button onclick="choisir(this,'Géographie')">Géographie</button>
+<button onclick="choisir(this,'Sciences')">Sciences</button>
+<button onclick="choisir(this,'Informatique')">Informatique</button>
+</div>
+<div id="chat">
+<div class="msg ai" id="msg0">Salut ! Je suis AI Gustave École.
+Choisis ta matière en haut, puis écris ta question.
+<div class="btns">
+<button class="wa" onclick="partagerWhatsApp('msg0')">Partager sur WhatsApp</button>
+<button class="copier" onclick="copierTexte('msg0')">Copier</button>
+</div>
+</div>
+</div>
+<div id="box">
+<input id="input" placeholder="Écris ta question de cours ici...">
+<button class="envoyer" onclick="envoyer()">Envoyer</button>
+</div>
+<script>
+let matiere = "Maths";
+let compteur = 1;
+function choisir(btn, m){
+matiere = m;
+document.querySelectorAll('#choix button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+function partagerWhatsApp(id){
+let texte = document.getElementById(id).innerText.replace("Partager sur WhatsApp","").replace("Copier","");
+let message = encodeURIComponent("🤖 AI GUSTAVE - ÉCOLE\n\n" + texte);
+window.open("https://wa.me/?text=" + message, "_blank");
+}
+function copierTexte(id){
+let texte = document.getElementById(id).innerText.replace("Partager sur WhatsApp","").replace("Copier","");
+navigator.clipboard.writeText(texte);
+alert("Copié !");
+}
+function envoyer(){
+let input = document.getElementById("input");
+let texte = input.value.trim();
+if(texte=="") return;
+let chat = document.getElementById("chat");
+chat.innerHTML += `<div class="msg user">${texte}</div>`;
+input.value="";
+let bas = texte.toLowerCase();
+let reponse = "";
+if(bas.includes("exercice")){
+reponse = `📚 EXERCICE DE ${matiere.toUpperCase()}\n\nQuestion : ${texte}\n\n1. Essaie de répondre seul d'abord\n2. Écris les étapes\n3. Vérifie ton résultat\n\n--- CORRECTION GUIDÉE ---\nPour réussir, décompose le problème en petites parties.\nDis-moi ta réponse, je te corrige.`;
+}
+else if(bas.includes("explique") || bas.includes("c'est quoi") || bas.includes("definition")){
+reponse = `📖 EXPLICATION SIMPLE - ${matiere}\n\nSujet : ${texte}\n\n1. DÉFINITION SIMPLE :\nC'est expliqué avec des mots faciles.\n\n2. EXEMPLE CONCRET :\nExemple de la vie de tous les jours.\n\n3. À RETENIR :\nRetiens juste l'idée principale.`;
+}
+else if(bas.includes("devoir") || bas.includes("aide")){
+reponse = `✏️ AIDE DEVOIR - ${matiere}\n\nTon devoir : ${texte}\n\nÉTAPE 1 : Ce qu'on te demande\nÉTAPE 2 : Ce que tu connais déjà\nÉTAPE 3 : Comment commencer`;
+}
+else if(bas.includes("resume") || bas.includes("résumé")){
+reponse = `📝 RÉSUMÉ - ${matiere}\n\nSujet : ${texte}\n\n• Point 1 : L'idée principale\n• Point 2 : Les détails importants\n• Point 3 : Exemple à retenir`;
+}
+else {
+reponse = `✅ ${matiere} - Je t'aide !\n\nTa question : ${texte}\n\n1. Je t'explique simplement\n2. Je te donne un exemple\n3. Je te donne un petit exercice`;
+}
+let id = "msg" + compteur++;
+setTimeout(()=>{
+chat.innerHTML += `<div class="msg ai" id="${id}">${reponse}<div class="btns"><button class="wa" onclick="partagerWhatsApp('${id}')">Partager sur WhatsApp</button><button class="copier" onclick="copierTexte('${id}')">Copier</button></div></div>`;
+chat.scrollTop = chat.scrollHeight;
+},400);
+chat.scrollTop = chat.scrollHeight;
+}
+</script>
+</body>
+</html>
